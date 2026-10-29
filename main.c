@@ -1,5 +1,5 @@
+//把所有文件用起来，组成一个project
 #include <stdio.h>
 int main(void) {
-  printf("Hello, COMP1028!\n");
-  return 0; 
-}       bello   
+  
+}    
