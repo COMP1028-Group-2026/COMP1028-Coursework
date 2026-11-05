@@ -1,5 +1,5 @@
-#ifndef COMMON_H
-#define COMMON_H
+#ifndef COMMON_struct
+#define COMMON_struct
 #define MAX_FILENAME_LENGTH 256
 typedef struct document{
     int documentId;
