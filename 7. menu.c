@@ -1,4 +1,4 @@
-/*not finalise yet just a 大概😘😘😘
+//not finalise yet just a 大概😘😘😘
 
 
 #include <stdio.h>
