@@ -24,7 +24,7 @@ typedef struct inverted_index{
     IndexEntry *entries;
     int entryCount;
 } inverted_index;
-typedef struct serach_result{
+typedef struct search_result{
     int documentId;
     int score;
 } search_result;
