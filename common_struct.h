@@ -21,7 +21,7 @@ typedef struct index_entry{
     int postingCount;
 } index_entry;
 typedef struct inverted_index{
-    IndexEntry *entries;
+    index_entry*entries;
     int entryCount;
 } inverted_index;
 typedef struct serach_result{
