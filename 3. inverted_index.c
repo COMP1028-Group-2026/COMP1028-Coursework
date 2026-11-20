@@ -45,7 +45,7 @@ int index_add(inverted_index*idx,const char *term, int documentId)
     if (e == NULL)
     {
         index_entry *bigger = realloc(idx->entries, (idx->entryCount + 1)*sizeof(index_entry));
-
+        // realloc resizes the array and keeps the old contents
         if (bigger == NULL)
             return -1;
         idx->entries = bigger;
