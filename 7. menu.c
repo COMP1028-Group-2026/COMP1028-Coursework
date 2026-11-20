@@ -1,4 +1,4 @@
-//not finalise yet just a 大概😘😘😘
+//not finalize yet
 
 
 #include <stdio.h>
@@ -8,24 +8,26 @@ int main(void)
     int choice;
 
     do {
-        printf("\n==============================\n");
-        printf("    Document Search Engine\n");
         printf("==============================\n");
-        puts(" ");
-        printf("%20s\n","Main Menu\n");
+        printf("    Document Search Engine    \n");
+        printf("==============================\n");
+        puts("");
+        printf("%20s\n", "Main Menu\n");
 
-        printf("1. Load Collection\n");
-        printf("2. Build Index\n");
-        printf("3. Show Statistics\n");
-        printf("4. Search\n");
-        printf("5. View Document\n");
-        printf("6. Save Results/Report\n");
-        printf("7. Exit\n");
+        printf("1.Load Collection\n");
+        printf("2.Build Index\n");
+        printf("3.Show Statistics\n");
+        printf("4.Search\n");
+        printf("5.View Document\n");
+        printf("6.Save Results/Report\n");
+        printf("7.Exit\n");
+        puts("");
 
         printf("Enter choice: ");
         scanf("%d", &choice);
 
-        switch (choice) {
+        switch (choice)
+        {
             case 1:
                 printf("Load Collection selected...\n");
                 break;
@@ -51,12 +53,15 @@ int main(void)
                 break;
 
             case 7:
-                printf("Exiting program...\n");
+                printf("Exit selected...\n");
                 break;
 
             default:
-                printf("Invalid choice! Try again.\n");
+                printf("Invalid choice. Please enter number 1-7.\n");
+                break;
         }
+
+        puts("");
 
     } while (choice != 7);
 
