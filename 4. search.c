@@ -7,7 +7,6 @@
 • Display a configurable number of top results, e.g. top 5 or top 10.
 */
 
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
