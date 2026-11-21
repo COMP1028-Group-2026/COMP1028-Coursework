@@ -2,7 +2,7 @@
 #include "stopwords.h"
 
 static const char *stopwords[] = {
-    "a","an","the"
+    "a","and","the","an"
 };
 
 #define NUM_STOPWORDS (sizeof(stopwords) / sizeof(stopwords[0]))
