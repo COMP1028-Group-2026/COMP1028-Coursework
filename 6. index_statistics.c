@@ -42,7 +42,6 @@ int calculate_unique_terms(inverted_index *idx){
     if(idx == 0){
         return 0;
     }
-
     return idx->entryCount;
 
 }
