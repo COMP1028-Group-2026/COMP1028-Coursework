@@ -158,7 +158,7 @@ void save_statistics_report(documents *docs, inverted_index *idx){
     }
 
     fprintf(fp, "\nIndex Statistics\n");
-    fprintf(fp, "\nNumber of unique terms: %d\n", unique);
+    fprintf(fp, "\nNumber of unique terms: %d\n", uniqueTerms);
     fprintf(fp, "Number of posting relationships: %d\n", totalPostings);
 
 fclose(fp);
