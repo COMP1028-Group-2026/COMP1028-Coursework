@@ -16,11 +16,13 @@ static const char *stopwords[] = {
 
 int is_stopword(const char *word)
 {
-    for (size_t i = 0; i < NUM_STOPWORDS; i++)
-    {
-        if(strcmp(word, stopwords[i]) == 0)
+    if (word == NULL){
+        return 0;
+    }
+    for (size_t i = 0; i < NUM_STOPWORDS; i++){
+        if(strcmp(word, stopwords[i]) == 0){
             return 1;
+        }
     }
     return 0;
 }
-
