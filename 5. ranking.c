@@ -13,7 +13,7 @@ document.
 #include "ranking.h"
 #include "inverted_index.h"
 
-void rank_documents(inverted_index *idx , char query[] , results *output){
+void rank_documents(inverted_index *idx , char *queryTerms[] , int termCount, results *output){
   
   if(output == NULL){
     return;
@@ -26,19 +26,21 @@ void rank_documents(inverted_index *idx , char query[] , results *output){
     return;
   }
 
-  if(query == NULL){
+  if(queryTerms == NULL || termCount <= 0){
     return;
   }
 
   const index_entry *entry;
 
-  char *token = strtok(query , " ");
+  for(int k = 0; k < termCount; k++){
 
-  while(token != NULL){
-    entry = index_lookup(idx , token);
+    if(queryTerms[k] == NULL || queryTerms[k][0] == '\0'){
+      continue;
+    }
 
+    entry = index_lookup(idx, queryTerms[k]);
+    
     if(entry == NULL){
-      token = strtok(NULL , " ");
       continue;
     }
 
@@ -61,6 +63,9 @@ void rank_documents(inverted_index *idx , char query[] , results *output){
         temp = realloc(output->results , (output->resultCount + 1) * sizeof(search_result));
 
         if(temp == NULL){
+          free(output->results);
+          output->results = NULL;
+          output->resultCount = 0;
           return;
         }
 
@@ -69,10 +74,8 @@ void rank_documents(inverted_index *idx , char query[] , results *output){
         output->results[output->resultCount].score = entry->postings[i].termFrequency;
         output->resultCount++;
 
-      }
-    }
-
-    token = strtok(NULL , " ");
+      }  
+    }   
   }
 
   // sorting scores (Bubble sort)
@@ -90,5 +93,4 @@ void rank_documents(inverted_index *idx , char query[] , results *output){
       }
     }
   }
-
 }
