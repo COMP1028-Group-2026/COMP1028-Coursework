@@ -5,7 +5,6 @@
 #include "inverted_index.h"
 #include "search.h"
 #include "index_statistics.h"
-#include "view_document.h"
 
 int main(void)
 {
@@ -31,13 +30,8 @@ int main(void)
         printf("7. Exit\n");
 
         printf("\nEnter choice: ");
-        int inputStatus = scanf("%d", &choice);
-        
-        if (inputStatus == EOF){
-            printf("\nExiting program...\n");
-            break;
-        }
-        if (inputStatus != 1){
+        if (scanf("%d", &choice) != 1)
+        {
             printf("Invalid input.\n");
 
             int ch;
@@ -56,21 +50,23 @@ int main(void)
 
         switch (choice)
         {
-            case 1:
+            case 1：
                 if (collection.documentCount > 0){
-                printf("Collection already loaded.\n");
-                break;
+                    printf("Collection already loaded.\n");
+                    break;
                 }
                 
-                loadFolder("documents", &collection);
+                int totalWords = load_read("documents", &collection);
                 if (collection.documentCount == 0){
                     printf("No documents loaded.\n");
                 }
                 else{
                     printf("\nCollection loaded successfully.\n");
                     printf("Total documents loaded: %d\n",collection.documentCount);
+                    printf("Total words: %d\n", totalWords);
                 }
                 break;
+        }
                 
                 
             case 2:
@@ -147,21 +143,10 @@ int main(void)
                 }
                 viewDocument(&collection, documentId);
                 break;
-            }
 
 
             case 6:
-                if (collection.documentCount == 0){
-                    printf("Please load the collection first.\n");
-                    break;
-                }
-                
-                if (idx == NULL){
-                    printf("Please build the index first.\n");
-                    break;
-                }
-                
-                save_statistics_report(&collection, idx);
+                printf("Save Results/Report selected.\n");
                 break;
 
             case 7:
@@ -174,9 +159,7 @@ int main(void)
 
     } while (choice != 7);
 
-    if (idx != NULL){
-        index_free(idx);
-    }
+    index_free(idx);
 
     for (int i = 0; i < collection.documentCount; i++){
         free(collection.documents[i].content);
