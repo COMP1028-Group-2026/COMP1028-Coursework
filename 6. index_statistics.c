@@ -19,49 +19,15 @@ void table_of_collection_statistics(int documentCount, int totalTerms, int uniqu
     printf("\nNumber of documents: %d\n", documentCount);
     printf("Total terms: %d\n", totalTerms);
     printf("Unique terms: %d\n", uniqueTerms);
-
 }
 
-int calculate_total_terms(documents *docs){
+void display_collection_statistics(documents *docs, int totalTerms, int uniqueTerms){
 
-    int totalTerms = 0;
-
-    if(docs == 0){
-        return 0;
-    }
-
-    for(int i = 0; i < docs->documentCount; i++){
-        totalTerms += docs->documents[i].wordCount;
-    }
-    return totalTerms;
-
-}
-
-int calculate_unique_terms(inverted_index *idx){
-
-    if(idx == 0){
-        return 0;
-    }
-    return idx->entryCount;
-
-}
-
-void display_collection_statistics(documents *docs, inverted_index *idx){
-
-    int documentCount = 0;
-    int totalTerms = 0;
-    int uniqueTerms = 0;
-
-    if(docs == 0){
+    if(docs == NULL){
         return;
     }
 
-    documentCount = docs->documentCount;
-    totalTerms = calculate_total_terms(docs);
-    uniqueTerms = calculate_unique_terms(idx);
-
-    table_of_collection_statistics(documentCount, totalTerms, uniqueTerms);
-
+    table_of_collection_statistics(docs->documentCount, totalTerms, uniqueTerms);
 }
 
 
@@ -69,7 +35,7 @@ void display_collection_statistics(documents *docs, inverted_index *idx){
 
 void display_document_statistics(documents *docs){
 
-    if(docs == 0){
+    if(docs == NULL || docs->documents == NULL){
         return;
     }
 
@@ -80,7 +46,6 @@ void display_document_statistics(documents *docs){
         printf("\nDocument ID: %d\n", docs->documents[i].documentId);
         printf("File Name: %s\n", docs->documents[i].filename);
         printf("Word Count: %d\n", docs->documents[i].wordCount);
-
     }
 }
 
@@ -89,79 +54,70 @@ void display_document_statistics(documents *docs){
 
 void display_index_statistics(inverted_index *idx){
 
-    int totalPostings = 0;
-
-    if(idx == 0){
+    if(idx == NULL || (idx->entryCount > 0 && idx->entries == NULL)){
         return;
     }
 
+    int totalPostings = 0;
+
     for(int i = 0 ; i < idx->entryCount ; i++){
-
         totalPostings += idx->entries[i].postingCount;
-
     }
 
     printf("\nIndex Statistics\n");
     printf("\nNumber of unique terms: %d\n", idx->entryCount);
     printf("Number of posting relationships: %d\n", totalPostings);
-
 }
 
 
 // Save search results and/or statistics
 
-void save_statistics_report(documents *docs, inverted_index *idx){
+void save_statistics_report(documents *docs, inverted_index *idx, int totalTerms, int uniqueTerms){
 
-    FILE *fp;
-
-    int totalTerms = 0;
-    int uniqueTerms = 0;
-    int totalPostings = 0;
-
-    if(docs == 0){
+    if(idx == NULL || docs == NULL || (idx->entryCount > 0 && idx->entries == NULL)){
         return;
     }
 
-    fp = fopen("report.txt", "w");
+    FILE *file = fopen("report.txt", "w");
 
-    if(fp == 0){
-        printf("Unable to create report.txt\n");
+    if(file == NULL){
+        printf("Error: Cannot create report.txt\n");
         return;
     }
 
-    totalTerms = calculate_total_terms(docs);
-    uniqueTerms = calculate_unique_terms(idx);
-
-    fprintf(fp, "Collection Statistics\n");
-    fprintf(fp, "\nNumber of documents: %d\n", docs->documentCount);
-    fprintf(fp, "Total terms: %d\n", totalTerms);
-    fprintf(fp, "Unique terms: %d\n", uniqueTerms);
-    fprintf(fp, "\n");
+    // Save collection statistics
+    fprintf(file, "Collection Statistics\n");
+    fprintf(file, "\nNumber of documents: %d\n", docs->documentCount);
+    fprintf(file, "Total terms: %d\n", totalTerms);
+    fprintf(file, "Unique terms: %d\n", uniqueTerms);
+    fprintf(file, "\n");
 
 
-    fprintf(fp, "\nPer-Document Statistics\n");
+    // Save per-document statistics
+    fprintf(file, "\nPer-Document Statistics\n");
 
-    for(int i = 0 ; i < docs->documentCount ; i++){
+    if(docs->documents != NULL){
+        for(int i = 0 ; i < docs->documentCount ; i++){
 
-        fprintf(fp, "\nDocument ID: %d\n", docs->documents[i].documentId);
-        fprintf(fp, "File Name: %s\n", docs->documents[i].filename);
-        fprintf(fp, "Word Count: %d\n", docs->documents[i].wordCount);
-        fprintf(fp, "\n");
-    }
-
-
-    if(idx != 0){
-
-        for(int i = 0 ; i < idx->entryCount; i++){
-            totalPostings += idx->entries[i].postingCount;
+            fprintf(file, "\nDocument ID: %d\n", docs->documents[i].documentId);
+            fprintf(file, "File Name: %s\n", docs->documents[i].filename);
+            fprintf(file, "Word Count: %d\n", docs->documents[i].wordCount);
+            fprintf(file, "\n");
         }
     }
 
-    fprintf(fp, "\nIndex Statistics\n");
-    fprintf(fp, "\nNumber of unique terms: %d\n", uniqueTerms);
-    fprintf(fp, "Number of posting relationships: %d\n", totalPostings);
+    // Save index statistics
+    int totalPostings = 0;
 
-fclose(fp);
-printf("Statistics report saved successfully.\n");
+    for(int i = 0 ; i < idx->entryCount; i++){
+        totalPostings += idx->entries[i].postingCount;
+    }
+
+    fprintf(file, "\nIndex Statistics\n");
+    fprintf(file, "\nNumber of unique terms: %d\n", idx->entryCount);
+    fprintf(file, "Number of posting relationships: %d\n", totalPostings);
+
+    fclose(file);
+    printf("Statistics report saved successfully.\n");
 
 }
