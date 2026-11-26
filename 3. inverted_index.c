@@ -13,36 +13,37 @@ other feasible data structures may be considered.
 #include "common_struct.h"
 #include "inverted_index.h"
 
+// Set up an empty inverted index in memory
 inverted_index*index_create(void)
 {
-
     inverted_index*idx = malloc(sizeof(inverted_index));
     if (idx == NULL)
         return NULL;
-    idx->entries = NULL;
+    idx->entries = NULL;  //no words yet
     idx->entryCount = 0;
     return idx;
 }
 
+// Check if a specific term is already in the index
 static index_entry*find_entry(const inverted_index *idx, const char*term)
 {
-
     for (int i = 0; i < idx->entryCount; i++)
     {
-        if (strcmp(idx->entries[i].term, term)==0)
+        if (strcmp(idx->entries[i].term, term) == 0)
             return &idx->entries[i];
     }
     return NULL;
 }
+
+// Record that term appeared once inside documentId
 int index_add(inverted_index*idx,const char *term, int documentId)
 {
-
     if (idx == NULL || term == NULL || term[0] == '\0')
         return -1; 
 
-    index_entry *e = find_entry(idx,term); 
+    index_entry *e = find_entry(idx, term); 
 
-    if (e == NULL)
+    if (e == NULL) // Brand new word
     {
         index_entry *bigger = realloc(idx->entries, (idx->entryCount + 1)*sizeof(index_entry));
         // realloc resizes the array and keeps the old contents
@@ -54,7 +55,9 @@ int index_add(inverted_index*idx,const char *term, int documentId)
         e->term = malloc(strlen(term)+1);
         if (e->term == NULL)
             return -1;
-        strcpy(e->term, term);
+        strcpy(e->term, term);     // Copy the term into memory
+
+        // Initialize counters
         e->postings = NULL;
         e->postingCount = 0;
         idx->entryCount++;

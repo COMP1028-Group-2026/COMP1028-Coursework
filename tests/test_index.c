@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <assert.h>
-#include "inverted_index.h"
+#include "../inverted_index.h"
 
 int main(void)
 {
@@ -25,5 +25,6 @@ int main(void)
 
     printf("All tests passed.\n");
     index_free(idx);
+    
     return 0;
 }
