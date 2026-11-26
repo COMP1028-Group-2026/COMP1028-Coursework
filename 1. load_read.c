@@ -4,6 +4,7 @@
 #include<stdlib.h>
 #include<windows.h>
 #include"common_struct.h"
+#include "load_read.h"
 
 FILE* read (const char *filePath) {
     FILE *file = fopen(filePath, "r");
