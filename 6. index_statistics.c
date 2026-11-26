@@ -19,6 +19,7 @@ void table_of_collection_statistics(int documentCount, int totalTerms, int uniqu
     printf("\nNumber of documents: %d\n", documentCount);
     printf("Total terms: %d\n", totalTerms);
     printf("Unique terms: %d\n", uniqueTerms);
+    printf("\n");
 }
 
 void display_collection_statistics(documents *docs, int totalTerms, int uniqueTerms){
@@ -46,6 +47,7 @@ void display_document_statistics(documents *docs){
         printf("\nDocument ID: %d\n", docs->documents[i].documentId);
         printf("File Name: %s\n", docs->documents[i].filename);
         printf("Word Count: %d\n", docs->documents[i].wordCount);
+        printf("\n");
     }
 }
 
