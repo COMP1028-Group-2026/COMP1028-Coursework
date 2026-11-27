@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "common_struct.h"
 
-FILE *read(const char *filePath);
+FILE *read_file(const char *filePath);
 
 void load(const char *filePath, document *doc);
 
