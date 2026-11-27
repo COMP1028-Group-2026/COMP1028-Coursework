@@ -2,11 +2,11 @@
 #include<string.h>
 #include<ctype.h>
 #include<stdlib.h>
-#include<windows.h>
+#include<dirent.h>
 #include"common_struct.h"
-#include "load_read.h"
 
-FILE* read (const char *filePath) {
+
+FILE* read_file (const char *filePath) {
     FILE *file = fopen(filePath, "r");
     if (file == NULL) {
         printf("Error: Cannot open file: %s\n", filePath);
@@ -19,7 +19,7 @@ void load (const char *filePath, document *doc) {
     doc->wordCount = 0;
     doc->content = NULL;
     char line[8192];
-    FILE *file = read(filePath);
+    FILE *file = read_file(filePath);
     if (file == NULL) {
         return;
     }
@@ -111,40 +111,43 @@ int support_different_file(const char *filename) {
 
     return 0;
 }
-void loadFolder(const char *folderPath, documents *collection){
-    char searchPath[512];
-    char filePath[512];
-    WIN32_FIND_DATAA fileData;
-    HANDLE hFind;
-    snprintf(searchPath, sizeof(searchPath), "%s\\*", folderPath);
-    hFind = FindFirstFileA(searchPath, &fileData);
-    if (hFind == INVALID_HANDLE_VALUE){
-        printf("Error: Cannot find files: %s\n", folderPath);
+
+void loadFolder(const char *folderPath, documents *collection) {
+    DIR *dir = opendir(folderPath);
+    if (dir == NULL) {
+        printf("Error: Cannot open folder: %s\n", folderPath);
         return;
     }
-    do{
-        if (!(fileData.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) && support_different_file(fileData.cFileName)){
-            snprintf(filePath, sizeof(filePath), "%s\\%s", folderPath, fileData.cFileName);
-            document *temp = realloc(
-                collection->documents,
-                (collection->documentCount + 1) * sizeof(document)
-            );
-            if (temp == NULL){
-                printf("Memory allocation failed\n");
-                break;
-            }
-            collection->documents = temp;
-            document *doc = &collection->documents[collection->documentCount];
-            *doc = (document){0};
-            doc->documentId = collection->documentCount;
-            load(filePath, doc);
-            if (doc->content != NULL){
-                collection->documentCount++;
-            }
+    struct dirent *entry;
+    char filePath[512];
+    while ((entry = readdir(dir)) != NULL) {
+        if (!support_different_file(entry->d_name)) {
+            continue;
         }
-    } 
-    while (FindNextFileA(hFind, &fileData));
-    FindClose(hFind);
+        int length = snprintf(filePath, sizeof(filePath),
+                              "%s/%s", folderPath, entry->d_name);
+        if (length < 0 || (size_t)length >= sizeof(filePath)) {
+            printf("Error: File path is too long!\n");
+            continue;
+        }
+        document *temp = realloc(
+            collection->documents,
+            (collection->documentCount + 1) * sizeof(document)
+        );
+        if (temp == NULL) {
+            printf("Error: Memory allocation failed!\n");
+            break;
+        }
+        collection->documents = temp;
+        document *doc = &collection->documents[collection->documentCount];
+        *doc = (document){0};
+        doc->documentId = collection->documentCount;
+        load(filePath, doc);
+        if (doc->content != NULL) {
+            collection->documentCount++;
+        }
+    }
+    closedir(dir);
 }
 
 void document_preview(documents *collection, int documentId) {
@@ -157,7 +160,7 @@ void document_preview(documents *collection, int documentId) {
     printf("Document ID: %d\n", doc->documentId);
     printf("Filename: %s\n", doc->filename);
     printf("Word Count: %d\n", doc->wordCount);
-    FILE *file = read(doc->filename);
+    FILE *file = read_file(doc->filename);
     if (file == NULL) {
         return;
     }
@@ -191,6 +194,3 @@ int load_read(const char *folderPath, documents *collection) {
 
     return totalWords;
 }
-//documents collection = {0};
-//int totalWords = load_read("documents", &collection);
-//记得把这两行加到main里面
