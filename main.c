@@ -1,12 +1,33 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "common_struct.h"
-#include "load_read.h"
-#include "inverted_index.h"
-#include "search.h"
-#include "index_statistics.h"
-#include "view_document.h"
 #include "console_input.h"
+#include "index_statistics.h"
+#include "inverted_index.h"
+#include "load_read.h"
+#include "search.h"
+#include "view_document.h"
+
+static void print_menu(void)
+{
+    puts("\n=== Document Search Engine ===");
+    puts("1. Load Collection");
+    puts("2. Build Index");
+    puts("3. Show Statistics");
+    puts("4. Search");
+    puts("5. View Document");
+    puts("6. Save Statistics Report");
+    puts("7. Exit");
+    printf("\nEnter choice: ");
+}
+
+static void free_collection(documents *collection)
+{
+    for (int i = 0; i < collection->documentCount; i++) {
+        free(collection->documents[i].content);
+    }
+    free(collection->documents);
+}
 
 int main(int argc, char *argv[])
 {
@@ -14,132 +35,103 @@ int main(int argc, char *argv[])
         fprintf(stderr, "Usage: %s [collection-list]\n", argv[0]);
         return EXIT_FAILURE;
     }
-    const char *manifestPath = argc == 2 ? argv[1] : "collection.txt";
-    int choice = 0;
+
+    const char *collectionPath = "collection.txt";
+    if (argc == 2) {
+        collectionPath = argv[1];
+    }
 
     documents collection = {0};
     inverted_index *idx = NULL;
+    int choice = 0;
 
-    do
-    {
-        printf("\n==============================\n");
-        printf("    Document Search Engine\n");
-        printf("==============================\n");
+    do {
+        print_menu();
 
-        printf("\n         Main Menu\n\n");
-
-        printf("1. Load Collection\n");
-        printf("2. Build Index\n");
-        printf("3. Show Statistics\n");
-        printf("4. Search\n");
-        printf("5. View Document\n");
-        printf("6. Save Statistics Report\n");
-        printf("7. Exit\n");
-
-        printf("\nEnter choice: ");
         int inputStatus = read_console_int(&choice);
         if (inputStatus == 0) {
-            printf("\nExiting program...\n");
+            puts("\nExiting program...");
             break;
         }
         if (inputStatus < 0) {
-            printf("Invalid input.\n");
+            puts("Invalid input. Please enter a number.");
             continue;
         }
 
-        switch (choice)
-        {
-            case 1:
-            {
-                if (collection.documentCount > 0){
-                    printf("Collection already loaded.\n");
+        switch (choice) {
+            case 1: {
+                if (collection.documentCount > 0) {
+                    puts("Collection already loaded.");
                     break;
                 }
 
-                int totalWords = load_read(manifestPath, &collection);
+                int totalWords = load_read(collectionPath, &collection);
 
-                if (collection.documentCount == 0){
-                    printf("No documents loaded.\n");
-                }
-                else{
-                    printf("\nCollection loaded successfully.\n");
-                    printf("Total documents loaded: %d\n",collection.documentCount);
+                if (collection.documentCount == 0) {
+                    puts("No documents loaded.");
+                } else {
+                    printf("Documents loaded: %d\n", collection.documentCount);
                     printf("Total words: %d\n", totalWords);
                 }
                 break;
             }
 
-
             case 2:
-                if (collection.documentCount == 0){
-                    printf("Please load the collection first.\n");
+                if (collection.documentCount == 0) {
+                    puts("Please load the collection first.");
                     break;
                 }
-
-                if (idx != NULL){
-                    printf("Index already built.\n");
+                if (idx != NULL) {
+                    puts("Index already built.");
                     break;
                 }
 
                 idx = index_create();
-
-                if (idx == NULL){
-                    printf("Failed to create index.\n");
+                if (idx == NULL) {
+                    puts("Failed to create index.");
                     break;
                 }
 
-                if (index_build(idx, &collection) != 0){
-                    printf("Failed to build index.\n");
+                if (index_build(idx, &collection) != 0) {
+                    puts("Failed to build index.");
                     index_free(idx);
                     idx = NULL;
                     break;
                 }
 
-                printf("Index built successfully!\n");
+                puts("Index built successfully.");
                 break;
 
-
             case 3:
-                if (collection.documentCount == 0){
-                    printf("Please load the collection first.\n");
-                    break;
-                }
-
-                if (idx == NULL){
-                    printf("Please build the index first.\n");
+                if (idx == NULL) {
+                    puts("Please load the collection and build the index first.");
                     break;
                 }
 
                 display_collection_statistics(&collection, index_total_terms(idx), idx->entryCount);
                 display_document_statistics(&collection);
                 display_index_statistics(idx);
-
                 break;
 
-
             case 4:
-                if (idx == NULL){
-                    printf("Please build the index first.\n");
+                if (idx == NULL) {
+                    puts("Please build the index first.");
                     break;
                 }
 
                 search_documents(idx, &collection);
                 break;
 
-
-            case 5:
-            {
-                if (collection.documentCount == 0){
-                    printf("Please load the collection first.\n");
+            case 5: {
+                if (collection.documentCount == 0) {
+                    puts("Please load the collection first.");
                     break;
                 }
 
                 int documentId;
-
                 printf("Enter Document ID: ");
-
                 if (read_console_int(&documentId) != 1) {
-                    printf("Invalid Document ID.\n");
+                    puts("Invalid Document ID.");
                     break;
                 }
 
@@ -147,42 +139,27 @@ int main(int argc, char *argv[])
                 break;
             }
 
-
             case 6:
-                if (collection.documentCount == 0){
-                    printf("Please load the collection first.\n");
-                    break;
-                }
-
-                if (idx == NULL){
-                    printf("Please build the index first.\n");
+                if (idx == NULL) {
+                    puts("Please load the collection and build the index first.");
                     break;
                 }
 
                 save_statistics_report(&collection, idx, index_total_terms(idx), idx->entryCount);
                 break;
 
-
             case 7:
-                printf("Exiting program...\n");
+                puts("Exiting program...");
                 break;
 
-
             default:
-                printf("Invalid choice. Try again.");
+                puts("Invalid choice. Please enter a number from 1 to 7.");
+                break;
         }
-
     } while (choice != 7);
 
-    if (idx != NULL){
-        index_free(idx);
-    }
-
-    for (int i = 0; i < collection.documentCount; i++){
-        free(collection.documents[i].content);
-    }
-
-    free(collection.documents);
+    index_free(idx);
+    free_collection(&collection);
 
     return 0;
 }
