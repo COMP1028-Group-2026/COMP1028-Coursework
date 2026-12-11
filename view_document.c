@@ -13,9 +13,7 @@ void viewDocument(const documents *collection, int documentId)
     {
         if (collection->documents[i].documentId == documentId)
         {
-            FILE *file = fopen(
-                collection->documents[i].filename, "r"
-            );
+            FILE *file = fopen(collection->documents[i].filename, "r");
 
             if (file == NULL)
             {
@@ -23,11 +21,9 @@ void viewDocument(const documents *collection, int documentId)
                 return;
             }
 
-            printf("\nDocument ID: %d\n",
-                   collection->documents[i].documentId);
+            printf("\nDocument ID: %d\n", collection->documents[i].documentId);
 
-            printf("Filename: %s\n",
-                   collection->documents[i].filename);
+            printf("Filename: %s\n", collection->documents[i].filename);
 
             printf("\nContent:\n");
             printf("----------------------------------------\n");
@@ -39,6 +35,9 @@ void viewDocument(const documents *collection, int documentId)
                 printf("%s", line);
             }
 
+            if (ferror(file)) {
+                printf("\nError reading document. The displayed content may be incomplete.\n");
+            }
             printf("\n----------------------------------------\n");
 
             fclose(file);
