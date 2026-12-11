@@ -1,26 +1,26 @@
-/*
-• Accept a query from the user. 
-• Normalize the query using the same basic rules as the documents. 
-• Support single-term and multi-term keyword queries. 
-• Retrieve documents that match at least one query term. 
-• Clearly indicate when no documents match. 
-• Display a configurable number of top results, e.g. top 5 or top 10.
-*/
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <ctype.h>
-#include "inverted_index.h"
-#include "common_struct.h"
-#include "ranking.h"
-#include "stopwords.h"
 
-void search_documents(inverted_index *idx)
+#include "search.h" 
+#include "common_struct.h"
+#include "inverted_index.h"
+#include "ranking.h"
+#include "stopwords.h"  
+#include "console_input.h"
+
+void search_documents(inverted_index *idx, const documents *collection)
 {
-    char query[100];
-    char rankingQuery[100];
-    char displayQuery[100];
+    if (idx == NULL || collection == NULL)
+    {
+        printf("Search is not available.\n");
+        return;
+    }
+
+    char query[1024];
+    char *terms[sizeof(query) / 2 ];
+    int termCount = 0;
 
     results search_results;
     search_results.results = NULL;
@@ -29,19 +29,18 @@ void search_documents(inverted_index *idx)
     int topN;
 
     printf("Enter your search query: ");
-    fgets(query, sizeof(query), stdin);
     
-    query[strcspn(query, "\n")] = '\0';
+    int status = read_console_line(query, sizeof(query));
     
-    if (query[0] == '\0')
+    if (status != 1)
     {
-        printf("Please enter a search query.\n");
+        printf(status < 0 ? "Query is too long.\n" : "No query entered.\n");
         return;
     }
     
     int empty = 1;
     
-    for(int i = 0; query[i] != '\0'; i++)
+    for (int i = 0; query[i] != '\0'; i++)
     {
         if (!isspace((unsigned char)query[i]))
         {
@@ -56,39 +55,48 @@ void search_documents(inverted_index *idx)
         return;
     }
     
+    const char *punctuation = " ,.!?;:\n\t\r()[]{}\"'-_/@#$%&*+=<>\\|~`^";
+
     for (int i = 0; query[i] != '\0'; i++)
     {
-        if (isalpha((unsigned char)query[i]))
+        if (strchr(punctuation, query[i]) != NULL)
         {
-            query[i] = tolower((unsigned char)query[i]);
+            query[i] = ' ';
         }
         else
         {
-            query[i] = ' ';
+            query[i] = tolower((unsigned char)query[i]);
         }
     }
 
     char *word = strtok (query, " ");
 
-    rankingQuery[0] = '\0';
-
     while (word != NULL)
     {
         if (!is_stopword(word))
         {
-            if (rankingQuery[0] != '\0')
-            {
-                strcat (rankingQuery, " ");
-            }
-            strcat (rankingQuery, word);
-        }
+            int duplicate = 0;
 
-        word = strtok (NULL, " ");
+            for (int i = 0; i < termCount; i++)
+            {
+                if (strcmp(terms[i], word) == 0)
+                {
+                    duplicate = 1;
+                    break;
+                }
+            }
+
+            if (duplicate == 0)
+            {
+                terms[termCount] = word;
+                termCount++;
+            }
+        }    
+
+        word = strtok(NULL, " ");
     }
 
-    strcpy(displayQuery, rankingQuery);
-
-    if (rankingQuery[0] == '\0')
+    if (termCount == 0)
     {
         printf("No valid keywords to search.\n");
         return;
@@ -96,30 +104,20 @@ void search_documents(inverted_index *idx)
 
     printf("Your keywords are:\n");
 
-    word = strtok(displayQuery, " ");
-
-    while (word != NULL)
+    for (int i = 0; i < termCount; i++)
     {
-        printf("%s\n", word);
-        word = strtok(NULL, " ");
+        printf("%s\n", terms[i]);
     }
 
     printf("\nEnter the number of top results to display: ");
 
-    if (scanf("%d", &topN) != 1 || topN <= 0)
+    if (read_console_int(&topN) != 1 || topN <= 0)
     {
         printf("Invalid number of results.\n");
-
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF);
-
         return;
     }
 
-    int ch;
-    while ((ch = getchar()) != '\n' && ch != EOF);
-
-    rank_documents(idx, rankingQuery, &search_results);
+    rank_documents(idx, terms, termCount, &search_results);
 
     if (search_results.resultCount ==0)
     {
@@ -138,8 +136,18 @@ void search_documents(inverted_index *idx)
 
         for (int i = 0; i < displayCount; i++)
         {
-            printf("Document ID: %d | Score: %d\n", 
-                search_results.results[i].documentId, search_results.results[i].score);
+            int documentId = search_results.results[i].documentId;
+
+            if (documentId < 0 || documentId >= collection->documentCount)
+            {
+                printf("Invalid document ID: %d\n", documentId);
+                continue;
+            }
+
+            printf("%d. Document ID: %d | Filename: %s | Score: %d\n", i + 1,
+                documentId, 
+                collection->documents[documentId].filename, 
+                search_results.results[i].score);
         }
     }
 
