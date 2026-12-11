@@ -6,10 +6,16 @@
 #include "search.h"
 #include "index_statistics.h"
 #include "view_document.h"
+#include "console_input.h"
 
-int main(void)
+int main(int argc, char *argv[])
 {
-    int choice;
+    if (argc > 2) {
+        fprintf(stderr, "Usage: %s [collection-list]\n", argv[0]);
+        return EXIT_FAILURE;
+    }
+    const char *manifestPath = argc == 2 ? argv[1] : "collection.txt";
+    int choice = 0;
 
     documents collection = {0};
     inverted_index *idx = NULL;
@@ -27,32 +33,18 @@ int main(void)
         printf("3. Show Statistics\n");
         printf("4. Search\n");
         printf("5. View Document\n");
-        printf("6. Save Results/Report\n");
+        printf("6. Save Statistics Report\n");
         printf("7. Exit\n");
 
         printf("\nEnter choice: ");
-        int inputStatus = scanf("%d", &choice);
-
-        if (inputStatus == EOF){
+        int inputStatus = read_console_int(&choice);
+        if (inputStatus == 0) {
             printf("\nExiting program...\n");
             break;
         }
-
-        if (inputStatus != 1){
+        if (inputStatus < 0) {
             printf("Invalid input.\n");
-
-            int ch;
-            while ((ch = getchar()) != '\n' && ch != EOF)
-            {
-            }
-
-            choice = 0;
             continue;
-        }
-
-        int ch;
-        while ((ch = getchar()) != '\n' && ch != EOF)
-        {
         }
 
         switch (choice)
@@ -64,7 +56,7 @@ int main(void)
                     break;
                 }
 
-                int totalWords = load_read("documents", &collection);
+                int totalWords = load_read(manifestPath, &collection);
 
                 if (collection.documentCount == 0){
                     printf("No documents loaded.\n");
@@ -118,7 +110,7 @@ int main(void)
                     break;
                 }
 
-                display_collection_statistics(&collection, idx);
+                display_collection_statistics(&collection, index_total_terms(idx), idx->entryCount);
                 display_document_statistics(&collection);
                 display_index_statistics(idx);
 
@@ -131,7 +123,7 @@ int main(void)
                     break;
                 }
 
-                search_documents(idx);
+                search_documents(idx, &collection);
                 break;
 
 
@@ -146,18 +138,9 @@ int main(void)
 
                 printf("Enter Document ID: ");
 
-                if (scanf("%d", &documentId) != 1){
+                if (read_console_int(&documentId) != 1) {
                     printf("Invalid Document ID.\n");
-
-                    int ch;
-                    while ((ch = getchar()) != '\n' && ch != EOF){
-                    }
-
                     break;
-                }
-
-                int ch;
-                while ((ch = getchar()) != '\n' && ch != EOF){
                 }
 
                 viewDocument(&collection, documentId);
@@ -176,7 +159,7 @@ int main(void)
                     break;
                 }
 
-                save_statistics_report(&collection, idx);
+                save_statistics_report(&collection, idx, index_total_terms(idx), idx->entryCount);
                 break;
 
 
