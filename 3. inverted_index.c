@@ -7,11 +7,13 @@
 other feasible data structures may be considered. 
 • Release dynamically allocated memory appropriately.
 */
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "common_struct.h"
 #include "inverted_index.h"
+#include "stopwords.h"
 
 // Set up an empty inverted index in memory
 inverted_index*index_create(void)
@@ -98,4 +100,35 @@ void index_free(inverted_index *idx)
     }
     free(idx->entries);
     free(idx);
+}
+int index_build(inverted_index *idx, const documents *collection)
+{
+    for (int i = 0; i < collection->documentCount; i++) {
+        const document *doc = &collection->documents[i];
+        char *copy = malloc(strlen(doc->content) + 1);
+        if (copy == NULL)
+            return -1;
+        strcpy(copy, doc->content);
+        for (char *term = strtok(copy, " "); term; term = strtok(NULL, " ")) {
+            if (!is_stopword(term) && index_add(idx, term, doc->documentId) != 0) {
+                free(copy);
+                return -1;
+            }
+        }
+        free(copy);
+    }
+    return 0;
+}
+
+int index_total_terms(const inverted_index *idx)
+{
+    int total = 0;
+    for (int i = 0; i < idx->entryCount; i++) {
+        const index_entry *entry = &idx->entries[i];
+        for (int j = 0; j < entry->postingCount; j++)
+            total += entry->postings[j].termFrequency;
+    }
+    return total;
+}
+
 }
