@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+
 #include "common_struct.h"
 #include "console_input.h"
 #include "index_statistics.h"
@@ -26,21 +27,12 @@ static void free_collection(documents *collection)
     for (int i = 0; i < collection->documentCount; i++) {
         free(collection->documents[i].content);
     }
+
     free(collection->documents);
 }
 
-int main(int argc, char *argv[])
+int main(void)
 {
-    if (argc > 2) {
-        fprintf(stderr, "Usage: %s [collection-list]\n", argv[0]);
-        return EXIT_FAILURE;
-    }
-
-    const char *collectionPath = "collection.txt";
-    if (argc == 2) {
-        collectionPath = argv[1];
-    }
-
     documents collection = {0};
     inverted_index *idx = NULL;
     int choice = 0;
@@ -49,10 +41,12 @@ int main(int argc, char *argv[])
         print_menu();
 
         int inputStatus = read_console_int(&choice);
+
         if (inputStatus == 0) {
             puts("\nExiting program...");
             break;
         }
+
         if (inputStatus < 0) {
             puts("Invalid input. Please enter a number.");
             continue;
@@ -65,7 +59,7 @@ int main(int argc, char *argv[])
                     break;
                 }
 
-                int totalWords = load_read(collectionPath, &collection);
+                int totalWords = load_read("documents", &collection);
 
                 if (collection.documentCount == 0) {
                     puts("No documents loaded.");
@@ -73,6 +67,7 @@ int main(int argc, char *argv[])
                     printf("Documents loaded: %d\n", collection.documentCount);
                     printf("Total words: %d\n", totalWords);
                 }
+
                 break;
             }
 
@@ -81,12 +76,14 @@ int main(int argc, char *argv[])
                     puts("Please load the collection first.");
                     break;
                 }
+
                 if (idx != NULL) {
                     puts("Index already built.");
                     break;
                 }
 
                 idx = index_create();
+
                 if (idx == NULL) {
                     puts("Failed to create index.");
                     break;
@@ -108,7 +105,9 @@ int main(int argc, char *argv[])
                     break;
                 }
 
-                display_collection_statistics(&collection, index_total_terms(idx), idx->entryCount);
+                display_collection_statistics(
+                    &collection, index_total_terms(idx), idx->entryCount
+                );
                 display_document_statistics(&collection);
                 display_index_statistics(idx);
                 break;
@@ -130,6 +129,7 @@ int main(int argc, char *argv[])
 
                 int documentId;
                 printf("Enter Document ID: ");
+
                 if (read_console_int(&documentId) != 1) {
                     puts("Invalid Document ID.");
                     break;
@@ -145,7 +145,9 @@ int main(int argc, char *argv[])
                     break;
                 }
 
-                save_statistics_report(&collection, idx, index_total_terms(idx), idx->entryCount);
+                save_statistics_report(
+                    &collection, idx, index_total_terms(idx), idx->entryCount
+                );
                 break;
 
             case 7:
