@@ -3,6 +3,6 @@
 
 #include "common_struct.h"
 
-void rank_documents(inverted_index *idx , char *queryTerms[] , int termCount, results *output);
+int rank_documents(inverted_index *idx, char *queryTerms[], int termCount, results *output);
 
 #endif
