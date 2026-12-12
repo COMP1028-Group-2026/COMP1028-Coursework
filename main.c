@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-
 #include "common_struct.h"
 #include "console_input.h"
 #include "index_statistics.h"
@@ -73,7 +72,7 @@ int main(void)
 
             case 2:
                 if (collection.documentCount == 0) {
-                    puts("Please load the collection first.");
+                    puts("Please load the collection first (option 1).");
                     break;
                 }
 
@@ -100,21 +99,29 @@ int main(void)
                 break;
 
             case 3:
-                if (idx == NULL) {
-                    puts("Please load the collection and build the index first.");
+                if (collection.documentCount == 0) {
+                    puts("Please load the collection first (option 1).");
                     break;
                 }
 
-                display_collection_statistics(
-                    &collection, index_total_terms(idx), idx->entryCount
-                );
+                if (idx == NULL) {
+                    puts("Collection is loaded. Please build the index first (option 2).");
+                    break;
+                }
+
+                display_collection_statistics(&collection, index_total_terms(idx), idx->entryCount);
                 display_document_statistics(&collection);
                 display_index_statistics(idx);
                 break;
 
             case 4:
+                if (collection.documentCount == 0) {
+                    puts("Please load the collection first (option 1).");
+                    break;
+                }
+
                 if (idx == NULL) {
-                    puts("Please build the index first.");
+                    puts("Collection is loaded. Please build the index first (option 2).");
                     break;
                 }
 
@@ -123,7 +130,7 @@ int main(void)
 
             case 5: {
                 if (collection.documentCount == 0) {
-                    puts("Please load the collection first.");
+                    puts("Please load the collection first (option 1).");
                     break;
                 }
 
@@ -140,14 +147,17 @@ int main(void)
             }
 
             case 6:
-                if (idx == NULL) {
-                    puts("Please load the collection and build the index first.");
+                if (collection.documentCount == 0) {
+                    puts("Please load the collection first (option 1).");
                     break;
                 }
 
-                save_statistics_report(
-                    &collection, idx, index_total_terms(idx), idx->entryCount
-                );
+                if (idx == NULL) {
+                    puts("Collection is loaded. Please build the index first (option 2).");
+                    break;
+                }
+
+                save_statistics_report(&collection, idx, index_total_terms(idx), idx->entryCount);
                 break;
 
             case 7:
