@@ -142,7 +142,14 @@ int main(void)
                 int documentId;
                 printf("Enter Document ID: ");
 
-                if (read_console_int(&documentId) != 1) {
+                int idStatus = read_console_int(&documentId);
+
+                if (idStatus == -2) {
+                    puts("Input is empty. Please enter a document ID.");
+                    break;
+                }
+
+                if (idStatus != 1) {
                     puts("Invalid Document ID.");
                     break;
                 }
