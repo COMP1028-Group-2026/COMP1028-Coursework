@@ -3,6 +3,7 @@
 #include<ctype.h>
 #include<stdlib.h>
 #include<dirent.h>
+#include<sys/stat.h>
 #include"common_struct.h"
 
 
@@ -104,8 +105,17 @@ int support_different_file(const char *filename) {
     if (extension == NULL) {
         return 0;
     }
-    if (strcmp(extension, ".txt") == 0 ||
-        strcmp(extension, ".md") == 0) {
+    size_t extensionLength = strlen(extension);
+    if (extensionLength == 4 &&
+        tolower((unsigned char)extension[1]) == 't' &&
+        tolower((unsigned char)extension[2]) == 'x' &&
+        tolower((unsigned char)extension[3]) == 't') {
+        return 1;
+    }
+
+    if (extensionLength == 3 &&
+        tolower((unsigned char)extension[1]) == 'm' &&
+        tolower((unsigned char)extension[2]) == 'd') {
         return 1;
     }
 
@@ -121,7 +131,8 @@ void loadFolder(const char *folderPath, documents *collection) {
     struct dirent *entry;
     char filePath[512];
     while ((entry = readdir(dir)) != NULL) {
-        if (!support_different_file(entry->d_name)) {
+        if (strcmp(entry->d_name, ".") == 0 ||
+            strcmp(entry->d_name, "..") == 0) {
             continue;
         }
         int length = snprintf(filePath, sizeof(filePath),
@@ -130,23 +141,46 @@ void loadFolder(const char *folderPath, documents *collection) {
             printf("Error: File path is too long!\n");
             continue;
         }
-        document *temp = realloc(
-            collection->documents,
-            (collection->documentCount + 1) * sizeof(document)
-        );
-        if (temp == NULL) {
-            printf("Error: Memory allocation failed!\n");
-            break;
+         struct stat pathInfo;
+
+        if (stat(filePath, &pathInfo) != 0) {
+            printf("Error: Cannot access path: %s\n", filePath);
+            continue;
         }
-        collection->documents = temp;
-        document *doc = &collection->documents[collection->documentCount];
-        *doc = (document){0};
-        doc->documentId = collection->documentCount;
-        load(filePath, doc);
-        if (doc->content != NULL) {
-            collection->documentCount++;
+
+        if (S_ISDIR(pathInfo.st_mode)) {
+            loadFolder(filePath, collection);
+        }
+
+        else if (support_different_file(entry->d_name)) {
+
+            document *temp = realloc(
+                collection->documents,
+                (collection->documentCount + 1) * sizeof(document)
+            );
+
+            if (temp == NULL) {
+                printf("Error: Memory allocation failed!\n");
+                break;
+            }
+
+            collection->documents = temp;
+
+            document *doc =
+                &collection->documents[collection->documentCount];
+
+            *doc = (document){0};
+
+            doc->documentId = collection->documentCount;
+
+            load(filePath, doc);
+
+            if (doc->content != NULL) {
+                collection->documentCount++;
+            }
         }
     }
+
     closedir(dir);
 }
 
