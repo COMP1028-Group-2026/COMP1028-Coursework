@@ -1,10 +1,11 @@
-#include<stdio.h>
-#include<string.h>
-#include<ctype.h>
-#include<stdlib.h>
-#include<dirent.h>
-#include<sys/stat.h>
-#include"common_struct.h"
+#include <stdio.h>
+#include <string.h>
+#include <ctype.h>
+#include <stdlib.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include "common_struct.h"
+#include "load_read.h"
 
 
 FILE* read_file (const char *filePath) {
