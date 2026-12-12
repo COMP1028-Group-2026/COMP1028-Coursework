@@ -1,9 +1,9 @@
 /*
-• Display collection statistics such as number of documents and total/unique terms. 
-• Display useful per-document statistics. 
-• Display index statistics such as number of unique terms and posting relationships. 
-• Save search results and/or statistics to report.txt, report.csv, or another clearly 
-documented output file.
+• Display collection statistics such as number of documents and total/unique terms.
+• Display useful per-document statistics.
+• Display index statistics such as number of unique terms and posting relationships.
+• Save search results and/or statistics to report.txt, report.csv, or another clearly
+  documented output file.
 */
 
 #include <stdio.h>
@@ -88,15 +88,27 @@ void save_statistics_report(documents *docs, inverted_index *idx, int totalTerms
     }
 
     // Save collection statistics
-    fprintf(file, "Collection Statistics\n");
+    fprintf(file, "* Collection Statistics *\n");
     fprintf(file, "\nNumber of documents: %d\n", docs->documentCount);
     fprintf(file, "Total terms: %d\n", totalTerms);
     fprintf(file, "Unique terms: %d\n", uniqueTerms);
     fprintf(file, "\n");
 
 
+    // Save index statistics
+    int totalPostings = 0;
+
+    for(int i = 0 ; i < idx->entryCount; i++){
+        totalPostings += idx->entries[i].postingCount;
+    }
+
+    fprintf(file, "\n* Index Statistics *\n");
+    fprintf(file, "\nNumber of unique terms: %d\n", idx->entryCount);
+    fprintf(file, "Number of posting relationships: %d\n", totalPostings);
+
+
     // Save per-document statistics
-    fprintf(file, "\nPer-Document Statistics\n");
+    fprintf(file, "\n* Per-Document Statistics *\n");
 
     if(docs->documents != NULL){
         for(int i = 0 ; i < docs->documentCount ; i++){
@@ -108,18 +120,14 @@ void save_statistics_report(documents *docs, inverted_index *idx, int totalTerms
         }
     }
 
-    // Save index statistics
-    int totalPostings = 0;
-
-    for(int i = 0 ; i < idx->entryCount; i++){
-        totalPostings += idx->entries[i].postingCount;
+    int writeFailed = ferror(file);
+    int closeStatus = fclose(file);
+    
+    if (writeFailed || closeStatus != 0) {
+        printf("Error: Could not finish writing report.txt.\n");
+        return;
     }
-
-    fprintf(file, "\nIndex Statistics\n");
-    fprintf(file, "\nNumber of unique terms: %d\n", idx->entryCount);
-    fprintf(file, "Number of posting relationships: %d\n", totalPostings);
-
-    fclose(file);
+    
     printf("Statistics report saved successfully.\n");
 
 }
