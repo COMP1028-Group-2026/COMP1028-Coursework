@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
 #include "console_input.h"
 
 int read_console_line(char *line, size_t size)
@@ -27,6 +28,12 @@ int read_console_int(int *value)
     if (status != 1)
         return status;
 
+    const char *text = line;
+    while (isspace((unsigned char)*text))
+        text++;
+    if (*text == '\0')
+        return -2;
+
     char *end;
     errno = 0;
     long number = strtol(line, &end, 10);
@@ -36,6 +43,7 @@ int read_console_int(int *value)
         end++;
     if (*end != '\0')
         return -1;
+
     *value = (int)number;
     return 1;
 }
