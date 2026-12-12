@@ -1,96 +1,83 @@
-/*
-• Assign a deterministic relevance score to each matching document. 
-• The minimum scoring method should consider query-term occurrence/frequency in the 
-document. 
-• Sort matching documents by score in descending order. 
-• Handle ties consistently, for example using document ID or file name. 
-• Document the scoring formula in the report.
-  */
-
-#include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
 #include "ranking.h"
 #include "inverted_index.h"
 
-void rank_documents(inverted_index *idx , char *queryTerms[] , int termCount, results *output){
-  
-  if(output == NULL){
-    return;
-  }
-  
-  output -> results = NULL;
-  output -> resultCount = 0;
-
-  if(idx == NULL){
-    return;
-  }
-
-  if(queryTerms == NULL || termCount <= 0){
-    return;
-  }
-
-  const index_entry *entry;
-
-  for(int k = 0; k < termCount; k++){
-
-    if(queryTerms[k] == NULL || queryTerms[k][0] == '\0'){
-      continue;
+int rank_documents(inverted_index *idx, char *queryTerms[],
+                   int termCount, results *output)
+{
+    if (output == NULL) {
+        return -1;
     }
 
-    entry = index_lookup(idx, queryTerms[k]);
-    
-    if(entry == NULL){
-      continue;
+    output->results = NULL;
+    output->resultCount = 0;
+
+    if (idx == NULL || queryTerms == NULL || termCount <= 0) {
+        return -1;
     }
 
-    for(int i = 0 ; i < entry->postingCount ; i++){
-
-      int found = 0;
-
-      for(int j = 0 ; j < output->resultCount ; j++){
-
-        if(output->results[j].documentId == entry->postings[i].documentId){
-          output->results[j].score += entry->postings[i].termFrequency;
-          found = 1;
-        }
-      }
-
-      if(found == 0){
-        
-        search_result *temp;
-        
-        temp = realloc(output->results , (output->resultCount + 1) * sizeof(search_result));
-
-        if(temp == NULL){
-          free(output->results);
-          output->results = NULL;
-          output->resultCount = 0;
-          return;
+    for (int k = 0; k < termCount; k++) {
+        if (queryTerms[k] == NULL || queryTerms[k][0] == '\0') {
+            continue;
         }
 
-        output->results = temp;
-        output->results[output->resultCount].documentId = entry->postings[i].documentId;
-        output->results[output->resultCount].score = entry->postings[i].termFrequency;
-        output->resultCount++;
+        const index_entry *entry = index_lookup(idx, queryTerms[k]);
 
-      }  
-    }   
-  }
+        if (entry == NULL) {
+            continue;
+        }
 
-  // sorting scores (Bubble sort)
-  for(int i = 0; i < output->resultCount - 1; i++){
+        for (int i = 0; i < entry->postingCount; i++) {
+            int documentId = entry->postings[i].documentId;
+            int frequency = entry->postings[i].termFrequency;
+            int found = 0;
 
-    for(int j = 0; j < output->resultCount - 1 - i; j++){
+            for (int j = 0; j < output->resultCount; j++) {
+                if (output->results[j].documentId == documentId) {
+                    output->results[j].score += frequency;
+                    found = 1;
+                    break;
+                }
+            }
 
-      //sort by descending order, if equal score sort documentId by ascending order 
-      if(output->results[j].score < output->results[j+1].score || 
-        (output->results[j].score == output->results[j+1].score && output->results[j].documentId > output->results[j+1].documentId)){
+            if (found) {
+                continue;
+            }
 
-        search_result temp = output->results[j];
-        output->results[j] = output->results[j+1];
-        output->results[j+1] = temp;
-      }
+            search_result *temp = realloc(
+                output->results,
+                ((size_t)output->resultCount + 1) * sizeof(*temp)
+            );
+
+            if (temp == NULL) {
+                free(output->results);
+                output->results = NULL;
+                output->resultCount = 0;
+                return -1;
+            }
+
+            output->results = temp;
+            output->results[output->resultCount].documentId = documentId;
+            output->results[output->resultCount].score = frequency;
+            output->resultCount++;
+        }
     }
-  }
+
+    /* Bubble sort by descending score, then by ascending document ID. */
+    for (int i = 0; i < output->resultCount - 1; i++) {
+        for (int j = 0; j < output->resultCount - 1 - i; j++) {
+            search_result *left = &output->results[j];
+            search_result *right = &output->results[j + 1];
+
+            if (left->score < right->score ||
+                (left->score == right->score &&
+                 left->documentId > right->documentId)) {
+                search_result temp = *left;
+                *left = *right;
+                *right = temp;
+            }
+        }
+    }
+
+    return 0;
 }
