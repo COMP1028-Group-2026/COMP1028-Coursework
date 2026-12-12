@@ -46,6 +46,11 @@ int main(void)
             break;
         }
 
+        if (inputStatus == -2) {
+            puts("Input is empty. Please enter a menu choice.");
+            continue;
+        }
+
         if (inputStatus < 0) {
             puts("Invalid input. Please enter a number.");
             continue;
