@@ -130,5 +130,3 @@ int index_total_terms(const inverted_index *idx)
     }
     return total;
 }
-
-}
