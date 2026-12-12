@@ -58,7 +58,7 @@ int main(void)
                     break;
                 }
 
-                int totalWords = load_read("documents", &collection);
+                int totalWords = load_read("bbcsport", &collection);
 
                 if (collection.documentCount == 0) {
                     puts("No documents loaded.");
@@ -161,7 +161,6 @@ int main(void)
                 break;
 
             case 7:
-                puts("Exiting program...");
                 break;
 
             default:
@@ -173,5 +172,6 @@ int main(void)
     index_free(idx);
     free_collection(&collection);
 
+    puts("Program exited successfully.");
     return 0;
 }
