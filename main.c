@@ -1,5 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+
 #include "common_struct.h"
 #include "console_input.h"
 #include "index_statistics.h"
@@ -58,20 +60,73 @@ int main(void)
 
         switch (choice) {
             case 1: {
-                if (collection.documentCount > 0) {
-                    puts("Collection already loaded.");
+                puts("\n1. Load default collection (documents)");
+                puts("2. Load from another folder");
+                puts("0. Back to main menu");
+                printf("Enter choice: ");
+
+                int loadChoice;
+                int loadStatus = read_console_int(&loadChoice);
+
+                if (loadStatus == 0 || (loadStatus == 1 && loadChoice == 0)) {
                     break;
                 }
 
-                int totalWords = load_read("bbcsport", &collection);
-
-                if (collection.documentCount == 0) {
-                    puts("No documents loaded.");
-                } else {
-                    printf("Documents loaded: %d\n", collection.documentCount);
-                    printf("Total words: %d\n", totalWords);
+                if (loadStatus == -2) {
+                    puts("Input is empty. Please enter a load option.");
+                    break;
                 }
 
+                if (loadStatus != 1 || (loadChoice != 1 && loadChoice != 2)) {
+                    puts("Invalid load option.");
+                    break;
+                }
+
+                char folderPath[512];
+                const char *path = "documents";
+
+                if (loadChoice == 2) {
+                    printf("Enter document folder path: ");
+                    int pathStatus = read_console_line(folderPath, sizeof(folderPath));
+
+                    if (pathStatus != 1) {
+                        puts(pathStatus == -1 ? "Folder path is too long." :
+                                                "No folder path was entered.");
+                        break;
+                    }
+
+                    folderPath[strcspn(folderPath, "\r\n")] = '\0';
+
+                    if (folderPath[strspn(folderPath, " \t")] == '\0') {
+                        puts("Input is empty. Please enter a folder path.");
+                        break;
+                    }
+
+                    path = folderPath;
+                }
+
+                documents newCollection = {0};
+                int totalWords = load_read(path, &newCollection);
+
+                if (newCollection.documentCount == 0) {
+                    free_collection(&newCollection);
+                    puts("No documents loaded.");
+
+                    if (collection.documentCount > 0) {
+                        puts("Current collection kept.");
+                    }
+
+                    break;
+                }
+
+                index_free(idx);
+                idx = NULL;
+                free_collection(&collection);
+                collection = newCollection;
+
+                printf("Documents loaded: %d\n", collection.documentCount);
+                printf("Total words: %d\n", totalWords);
+                puts("Please build the index (option 2).");
                 break;
             }
 
