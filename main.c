@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-
 #include "common_struct.h"
 #include "console_input.h"
 #include "index_statistics.h"
@@ -36,6 +35,7 @@ int main(void)
 {
     documents collection = {0};
     inverted_index *idx = NULL;
+    char currentFolder[512] = "";
     int choice = 0;
 
     do {
@@ -86,7 +86,7 @@ int main(void)
                 const char *path = "documents";
 
                 if (loadChoice == 2) {
-                    printf("Enter document folder path: ");
+                    printf("Enter a project folder name or a full path: ");
                     int pathStatus = read_console_line(folderPath, sizeof(folderPath));
 
                     if (pathStatus != 1) {
@@ -124,9 +124,10 @@ int main(void)
                 free_collection(&collection);
                 collection = newCollection;
 
-                printf("Documents loaded: %d\n", collection.documentCount);
+                snprintf(currentFolder, sizeof(currentFolder), "%s", path);
+
+                printf("\nDocuments loaded: %d\n", collection.documentCount);
                 printf("Total words: %d\n", totalWords);
-                puts("Please build the index (option 2).");
                 break;
             }
 
@@ -155,7 +156,7 @@ int main(void)
                     break;
                 }
 
-                puts("Index built successfully.");
+                printf("Index built successfully for folder: %s\n", currentFolder);
                 break;
 
             case 3:
