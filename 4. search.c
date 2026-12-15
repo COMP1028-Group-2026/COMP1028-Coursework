@@ -202,7 +202,10 @@ void search_documents(inverted_index *idx, const documents *collection)
 
         start = clock();
 
-        rank_documents(idx, terms, termCount, &test_results);
+        if (rank_documents(idx, terms, termCount, &test_results) != 0) {
+            puts("Unable to rank search results during timing.");
+            return;
+        }
 
         end = clock();
 
@@ -216,7 +219,10 @@ void search_documents(inverted_index *idx, const documents *collection)
     printf("\nAverage Search Time (%d runs): %.9f seconds\n",
            TEST_RUNS, averageTime);
 
-    rank_documents(idx, terms, termCount, &search_results);
+    if (rank_documents(idx, terms, termCount, &search_results) != 0) {
+        puts("Unable to rank search results.");
+        return;
+    }
 
     if (search_results.resultCount == 0) {
         printf("\nNo matching documents found.\n");
